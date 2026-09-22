@@ -1,6 +1,5 @@
 import httpx
 
-from typing import Optional
 from fastapi import HTTPException, status
 
 XLSX_CONTENT_TYPE = (
@@ -94,3 +93,17 @@ class YandexDiskClient:
         except httpx.HTTPStatusError as e:
             if e.response.status_code != status.HTTP_409_CONFLICT:
                 raise
+
+
+async def get_yandex_client():
+    """Зависимость для получения клиента Яндекс Диска."""
+    from app.core.config import settings
+
+    if settings.yandex_disk_token is None:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail='Яндекс Диск не настроен. Пожалуйста, '
+                    'добавьте YANDEX_DISK_TOKEN в .env-файл.'
+        )
+    async with YandexDiskClient(settings.yandex_disk_token) as client:
+        yield client
