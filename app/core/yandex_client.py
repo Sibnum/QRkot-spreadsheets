@@ -3,6 +3,10 @@ import httpx
 from typing import Optional
 from fastapi import HTTPException, status
 
+XLSX_CONTENT_TYPE = (
+    'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+)
+
 
 class YandexDiskClient:
     """Клиент для API Яндекс Диска."""
@@ -27,4 +31,66 @@ class YandexDiskClient:
             folder: str = 'QRKot Reports'
     ) -> tuple[str, str]:
         """Создаёт .xlsx и возвращает ссылку для загрузки и путь к файлу."""
-        
+        await self._create_folder(folder)
+
+        file_path = f'disk:/{folder}/{title}.xlsx'
+
+        response = await self._client.get(
+            f'{self.base_url}/resources/upload',
+            headers=self.headers,
+            params={'path': file_path, 'overwrite': 'true'}
+        )
+        response.raise_for_status()
+
+        data = response.json()
+        upload_url = data.get('href')
+        if not upload_url:
+            raise ValueError('Не удалось получить ссылку для загрузки.')
+        return upload_url, file_path
+
+    async def upload_file(self, upload_url: str, content: bytes):
+        """Загружает файл по полученной ссылке."""
+        response = await self._client.put(
+            upload_url,
+            content=content,
+            headers={'Content-Type': XLSX_CONTENT_TYPE}
+        )
+        response.raise_for_status()
+
+    async def publish_file(self, file_path: str) -> str:
+        """Делает файл публичным и возвращает ссылку."""
+        response = await self._client.put(
+            f'{self.base_url}/resources/publish',
+            headers=self.headers,
+            params={'path': file_path}
+        )
+        response.raise_for_status()
+
+        response = await self._client.get(
+            f'{self.base_url}/resources',
+            headers=self.headers,
+            params={'path': file_path}
+        )
+        response.raise_for_status()
+
+        data = response.json()
+        public_url = data.get('public_url')
+
+        if not public_url:
+            raise HTTPException(
+                status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                detail='Ссылка не была полученф со стороны Яндекс Диска.'
+            )
+        return public_url
+
+    async def _create_folder(self, folder: str):
+        """Создаёт папку, если её нет."""
+        try:
+            await self._client.put(
+                f'{self.base_url}/resources',
+                headers=self.headers,
+                params={'path': f'disk:/{folder}'}
+            )
+        except httpx.HTTPStatusError as e:
+            if e.response.status_code != status.HTTP_409_CONFLICT:
+                raise
