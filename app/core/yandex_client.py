@@ -17,7 +17,7 @@ class YandexDiskClient:
         self._client: httpx.AsyncClient | None = None
 
     async def __aenter__(self):
-        self.client = httpx.AsyncClient(timeout=30.0)
+        self._client = httpx.AsyncClient(timeout=30.0)
         return self
 
     async def __aexit__(self, exc_type, exc_val, exc_tb):
