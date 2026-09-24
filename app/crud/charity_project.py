@@ -25,6 +25,17 @@ class CharityProjectCRUD(CRUDBase):
         )
         return db_project.scalars().first()
 
+    async def get_projects_by_completion_rate(
+            self, session: AsyncSession
+    ) -> list[CharityProject]:
+        """Возвращает закрытые проекты со 100% сбором средств."""
+        db_projects = await session.execute(
+            select(CharityProject).where(
+                CharityProject.fully_invested.is_(True)
+            )
+        )
+        return db_projects.scalars().all()
+
     async def create(
             self,
             obj_in: CharityProjectCreate,

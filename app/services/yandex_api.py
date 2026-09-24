@@ -2,8 +2,6 @@ import io
 import xlsxwriter
 
 from datetime import datetime, timedelta
-from sqlalchemy import select
-from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import settings
 from app.core.yandex_client import YandexDiskClient
@@ -28,15 +26,10 @@ def generate_report_filename() -> str:
 
 
 async def create_simple_report(
-        session: AsyncSession,
+        closed_projects: list[CharityProject],
         yandex_client: YandexDiskClient,
-):
+) -> str:
     """Формирует отчёт по закрытым проектам и загружает его на Яндекс Диск."""
-    result_data = await session.execute(
-        select(CharityProject).where(CharityProject.fully_invested.is_(True))
-    )
-    closed_projects = result_data.scalars().all()
-
     output = io.BytesIO()
     workbook = xlsxwriter.Workbook(output)
     worksheet = workbook.add_worksheet('Отчёт')
@@ -81,6 +74,8 @@ async def create_simple_report(
 
     workbook.close()
 
-    upload_url, file_path = await yandex_client.create_excel_file(report_filename)
+    upload_url, file_path = await yandex_client.create_excel_file(
+        report_filename
+    )
     await yandex_client.upload_file(upload_url, output.getvalue())
     return await yandex_client.publish_file(file_path)
