@@ -19,5 +19,5 @@ main_router.include_router(user_router)
 main_router.include_router(
     yandex_router,
     prefix='/yandex',
-    tags=['Яндекс Диск'],
+    tags=['Yandex Disk'],
 )
