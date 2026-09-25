@@ -1,5 +1,4 @@
 import httpx
-
 from fastapi import HTTPException, status
 
 XLSX_CONTENT_TYPE = (
