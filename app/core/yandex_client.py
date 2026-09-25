@@ -106,7 +106,7 @@ async def get_yandex_client():
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail='Яндекс Диск не настроен. Пожалуйста, '
-                    'добавьте YANDEX_DISK_TOKEN в .env-файл.'
+                   'добавьте YANDEX_DISK_TOKEN в .env-файл.'
         )
     async with YandexDiskClient(settings.yandex_disk_token) as client:
         yield client

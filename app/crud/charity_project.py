@@ -66,8 +66,8 @@ class CharityProjectCRUD(CRUDBase):
             if project is not None:
                 raise ValueError('Проект с таким именем уже существует.')
         if (
-            obj_in.full_amount is not None
-            and obj_in.full_amount < db_obj.invested_amount
+            obj_in.full_amount is not None and
+            obj_in.full_amount < db_obj.invested_amount
         ):
             raise ValueError(
                 'Нельзя установить требуемую сумму меньше уже внесённой.'
