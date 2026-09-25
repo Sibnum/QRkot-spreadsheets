@@ -1,3 +1,4 @@
+"""Сервис формирования и загрузки отчётов на Яндекс Диск."""
 import io
 from datetime import datetime, timedelta
 

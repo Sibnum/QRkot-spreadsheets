@@ -1,3 +1,4 @@
+"""Модель пользователя для аутентификации через FastAPI Users."""
 from fastapi_users_db_sqlalchemy import SQLAlchemyBaseUserTable
 from sqlalchemy import Integer
 from sqlalchemy.orm import Mapped, mapped_column

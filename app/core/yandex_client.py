@@ -1,3 +1,4 @@
+"""Клиент для работы с Яндекс Диском и зависимость для его получения."""
 import httpx
 from fastapi import HTTPException, status
 
@@ -10,16 +11,19 @@ class YandexDiskClient:
     """Клиент для API Яндекс Диска."""
 
     def __init__(self, token: str):
+        """Сохраняет токен авторизации и базовые настройки клиента."""
         self.token = token
         self.base_url = 'https://cloud-api.yandex.net/v1/disk'
         self.headers = {'Authorization': f'OAuth {token}'}
         self._client: httpx.AsyncClient | None = None
 
     async def __aenter__(self):
+        """Открывает асинхронный HTTP-клиент при входе в контекст."""
         self._client = httpx.AsyncClient(timeout=30.0)
         return self
 
     async def __aexit__(self, exc_type, exc_val, exc_tb):
+        """Закрывает асинхронный HTTP-клиент при выходе из контекста."""
         if self._client:
             await self._client.aclose()
 
